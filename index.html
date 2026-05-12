@@ -105,10 +105,10 @@ body::before {
 #spine { position:absolute; left:var(--page-w); top:0; width:var(--spine-w); height:var(--page-h); background:linear-gradient(90deg,#0a0704,#1c1409,#0a0704); box-shadow:3px 0 14px rgba(0,0,0,.5),-3px 0 14px rgba(0,0,0,.5); z-index:5; }
 #book::after { content:''; position:absolute; bottom:-26px; left:4%; right:4%; height:26px; background:radial-gradient(ellipse,rgba(0,0,0,.55) 0%,transparent 70%); filter:blur(11px); }
 
-/* ── FLIPPER ── */
+/* ── FLIPPER: pivota desde el lomo ── */
 #flipper {
   position:absolute; top:0;
-  left:var(--page-w);
+  left:var(--page-w);          /* empieza en el lomo, ocupa la página derecha */
   width:var(--page-w); height:var(--page-h);
   transform-origin:left center;
   transform-style:preserve-3d;
@@ -116,6 +116,7 @@ body::before {
   z-index:10; cursor:pointer;
 }
 
+/* cara FRONTAL — visible en reposo */
 #flip-front {
   position:absolute; inset:0; overflow:hidden;
   backface-visibility:hidden;
@@ -126,15 +127,17 @@ body::before {
 }
 #flip-front::before { content:''; position:absolute; inset:0; pointer-events:none; background-image:repeating-linear-gradient(transparent,transparent 31px,rgba(175,148,92,.17) 31px,rgba(175,148,92,.17) 32px); background-position:0 68px; }
 
+/* cara TRASERA — visible tras girar -180° */
 #flip-back {
   position:absolute; inset:0; overflow:hidden;
   backface-visibility:hidden;
   border-radius:12px 0 0 12px;
   background:linear-gradient(108deg,#ede0c4 0%,#f7edd8 40%,#f4e8d0 100%);
   box-shadow:inset 10px 0 30px rgba(0,0,0,.09);
-  transform:rotateY(180deg);
+  transform:rotateY(180deg);   /* cara trasera */
 }
 #flip-back::before { content:''; position:absolute; inset:0; pointer-events:none; background-image:repeating-linear-gradient(transparent,transparent 31px,rgba(175,148,92,.17) 31px,rgba(175,148,92,.17) 32px); background-position:0 68px; }
+/* el contenido se espeja para que se lea correctamente */
 #flip-back .pg { transform:scaleX(-1); }
 
 #flipper::after { content:''; position:absolute; top:0; left:0; bottom:0; width:50px; background:linear-gradient(90deg,rgba(0,0,0,.18),transparent); pointer-events:none; z-index:20; opacity:0; transition:opacity .15s; }
@@ -162,21 +165,11 @@ body::before {
 .iname{font-family:'Playfair Display',serif;font-size:14.5px;font-weight:700;color:#2C1A08;line-height:1.2}
 .idots{flex:1;border-bottom:1px dotted rgba(139,105,20,.26);margin-bottom:3px;min-width:14px}
 .iprice{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:rgba(139,105,20,.83);white-space:nowrap}
-.isub{font-family:'IM Fell English',serif;font-style:italic;font-size:12.5px;color:rgba(44,26,8,.5);display:block;margin-top:1px}
-
-/* ── DESCRIPCIÓN MÁS GRANDE Y LEGIBLE ── */
-.idesc{
-  font-family:'Cormorant Garamond',serif;
-  font-size:15px;
-  font-weight:500;
-  color:rgba(44,26,8,.82);
-  line-height:1.55;
-  margin-top:4px;
-  letter-spacing:0.01em;
-}
+.isub{font-family:'IM Fell English',serif;font-style:italic;font-size:13px;color:rgba(44,26,8,.62);display:block;margin-top:2px}
+.idesc{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13.5px;color:rgba(44,26,8,.72);line-height:1.48;margin-top:3px}
 
 .fleur{text-align:center;color:rgba(139,105,20,.28);font-size:13px;letter-spacing:9px;margin:9px 0}
-.cnote{background:rgba(139,105,20,.05);border-left:2px solid rgba(139,105,20,.22);padding:7px 12px;margin-top:10px;font-family:'IM Fell English',serif;font-style:italic;font-size:12px;color:rgba(44,26,8,.52);line-height:1.6}
+.cnote{background:rgba(139,105,20,.05);border-left:2px solid rgba(139,105,20,.22);padding:7px 12px;margin-top:10px;font-family:'IM Fell English',serif;font-style:italic;font-size:11.5px;color:rgba(44,26,8,.48);line-height:1.55}
 
 /* ── NAV ── */
 #book-nav { display:flex; align-items:center; gap:26px; opacity:0; transform:translateY(12px); transition:opacity .6s cubic-bezier(0.4,0,0.2,1) 1s, transform .6s cubic-bezier(0.4,0,0.2,1) 1s; }
@@ -283,48 +276,42 @@ body::before {
   </div>
 </div>
 
-<!-- ═══ YOUTUBE — arranca al cargar la página ═══ -->
+<!-- ═══ YOUTUBE — primer click arranca la música ═══ -->
 <script>
-var ytPlayer = null;
-
-// Carga la API de YouTube inmediatamente al cargar la página
-(function loadYouTubeAPI() {
-  var s = document.createElement('script');
-  s.src = 'https://www.youtube.com/iframe_api';
-  document.head.appendChild(s);
-})();
-
+var ytPlayer = null, musicStarted = false;
+function loadYouTubeAPI() {
+  if (document.getElementById('yt-api-script')) return;
+  var s = document.createElement('script'); s.id='yt-api-script';
+  s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+}
 window.onYouTubeIframeAPIReady = function() {
   ytPlayer = new YT.Player('yt-player', {
     height:'1', width:'1', videoId:'v-3Z3jmDiL0',
-    playerVars:{
-      autoplay:1, loop:1, playlist:'v-3Z3jmDiL0',
-      controls:0, disablekb:1, fs:0, modestbranding:1,
-      playsinline:1, rel:0, iv_load_policy:3, mute:0
-    },
+    playerVars:{autoplay:0,loop:1,playlist:'v-3Z3jmDiL0',controls:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,rel:0,iv_load_policy:3,mute:0},
     events:{
-      onReady: function(e){
-        e.target.setVolume(60);
-        e.target.playVideo();
-      },
+      onReady: function(e){ e.target.setVolume(60); e.target.playVideo(); },
       onStateChange: function(e){
-        if (e.data===YT.PlayerState.PLAYING)
-          document.getElementById('music-indicator').classList.add('playing');
-        if (e.data===YT.PlayerState.ENDED)
-          e.target.playVideo();
+        if (e.data===YT.PlayerState.PLAYING) document.getElementById('music-indicator').classList.add('playing');
+        if (e.data===YT.PlayerState.ENDED)   e.target.playVideo();
       }
     }
   });
 };
+function startMusicOnce() {
+  if (musicStarted) return; musicStarted=true;
+  document.removeEventListener('click', startMusicOnce);
+  loadYouTubeAPI();
+}
+document.addEventListener('click', startMusicOnce);
 </script>
 
-<!-- ═══ PAGES ═══ -->
+<!-- ═══ PAGES — 10 páginas / 5 spreads ═══ -->
 <script>
 const PAGES = [
 
 /* 1 — Bienvenida */
 `<div class="sec-title"><span class="cat">Welcome</span><h2>Bienvenue</h2><div class="orn"><span></span><i>✦</i><span></span></div></div>
-<div class="cnote" style="margin-bottom:14px;border-left-color:rgba(139,105,20,.4);font-size:13px;line-height:1.75">"In Grenoble, between the Alps and the Isère, we cook with the soul of the mountains and the refinement of old France. Each dish is a love letter — to the season, to the terroir, and to you."<br><br>— The Chef</div>
+<div class="cnote" style="margin-bottom:14px;border-left-color:rgba(139,105,20,.4);font-size:12.5px;line-height:1.75">"In Grenoble, between the Alps and the Isère, we cook with the soul of the mountains and the refinement of old France. Each dish is a love letter — to the season, to the terroir, and to you."<br><br>— The Chef</div>
 <div class="fleur">❧ &nbsp; ❧ &nbsp; ❧</div>
 <div class="sec-title"><span class="cat">To Begin</span><h2>Mise en Bouche</h2><div class="orn"><span></span><i>✦</i><span></span></div></div>
 <div class="items">
@@ -441,7 +428,7 @@ const PAGES = [
 
 /* 10 — Au Revoir */
 `<div class="sec-title"><span class="cat">Until We Meet Again</span><h2>Au Revoir</h2><div class="orn"><span></span><i>✦</i><span></span></div></div>
-<div class="cnote" style="margin-bottom:16px;border-left-color:rgba(139,105,20,.4);font-size:13px;line-height:1.75">"Every meal shared is a moment suspended in time. We are grateful you chose to spend yours with us tonight. May the flavours linger, and may you return soon."<br><br>— With warmth from the whole team at The Lovers Meal</div>
+<div class="cnote" style="margin-bottom:16px;border-left-color:rgba(139,105,20,.4);font-size:12.5px;line-height:1.75">"Every meal shared is a moment suspended in time. We are grateful you chose to spend yours with us tonight. May the flavours linger, and may you return soon."<br><br>— With warmth from the whole team at The Lovers Meal</div>
 <div class="fleur">❧ &nbsp; ❧ &nbsp; ❧</div>
 <div class="sec-title" style="margin-top:14px"><span class="cat">Practical Notes</span><h2>Informations</h2><div class="orn"><span></span><i>✦</i><span></span></div></div>
 <div class="items">
